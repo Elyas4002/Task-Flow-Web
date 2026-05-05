@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-gray-100 to-gray-200 min-h-screen flex items-center justify-center">
+
+    <form action="/edit/<%= task._id %>" method="POST" class="bg-white p-6 rounded-xl shadow-lg w-96">
+
+        <h1 class="text-2xl font-bold mb-4 text-gray-800">✏️ Edit Task</h1>
+
+        <input name="title" value="<%= task.title %>"
+            class="border w-full p-2 mb-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+
+        <input name="description" value="<%= task.description %>"
+            class="border w-full p-2 mb-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+
+        <select name="status" class="border w-full p-2 mb-3 rounded">
+
+            <option value="pending" <%=task.status==='pending' ? 'selected' : '' %>>
+                Pending
+            </option>
+
+            <option value="completed" <%=task.status==='completed' ? 'selected' : '' %>>
+                Completed
+            </option>
+
+        </select>
+
+        <button class="bg-blue-600 hover:bg-blue-700 text-white w-full py-2 rounded-lg">
+            Update Task
+        </button>
+
+    </form>
+
+</body>
+
+</html>

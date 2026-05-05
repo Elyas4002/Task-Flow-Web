@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>📋 My Tasks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out'
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+                        slideUp: { '0%': { opacity: 0, transform: 'translateY(12px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .task-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .status-badge {
+            transition: all 0.2s ease;
+        }
+
+        .status-badge:hover {
+            filter: brightness(0.95);
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen py-10 px-4">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-lg border-b border-gray-200/60 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="/" class="flex items-center gap-2 group">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md group-hover:shadow-lg transition-all">
+                        <i class="fa-solid fa-check-double text-sm"></i>
+                    </div>
+                    <span
+                        class="text-xl font-bold bg-gradient-to-r from-gray-800 to-indigo-600 bg-clip-text text-transparent">TaskFlow</span>
+                </a>
+
+
+                <!-- Auth Buttons -->
+                <div class="hidden md:flex items-center gap-3">
+                    <a href="/login"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-700 hover:bg-gray-50 rounded-lg transition-all">Login</a>
+                    <a href="/register"
+                        class="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-lg shadow-md hover:shadow-lg transition-all">Register</a>
+                </div>
+
+                <!-- Mobile Menu Toggle -->
+                <button id="mobile-menu-btn"
+                    class="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200/60 bg-white/95 backdrop-blur-lg">
+            <div class="px-4 py-3 space-y-1">
+                <a href="/"
+                    class="block px-3 py-2 text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg">Dashboard</a>
+                <a href="/tasks"
+                    class="block px-3 py-2 text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg">Tasks</a>
+                <a href="/about"
+                    class="block px-3 py-2 text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg">About</a>
+                <div class="pt-2 border-t border-gray-200/50 space-y-2">
+                    <a href="/login"
+                        class="block w-full text-center px-4 py-2 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg">Login</a>
+                    <a href="/register"
+                        class="block w-full text-center px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg shadow">Register</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- Header -->
+    <header class="max-w-4xl mx-auto mb-10 animate-fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h1
+                    class="text-4xl font-extrabold bg-gradient-to-r from-gray-800 via-blue-700 to-indigo-600 bg-clip-text text-transparent">
+                    <i class="fa-solid fa-clipboard-list mr-2"></i>My Tasks
+                </h1>
+                <p class="text-gray-500 mt-1 text-sm">Stay organized, one task at a time</p>
+            </div>
+            <a href="/create" class="group inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 
+                      hover:from-blue-700 hover:to-indigo-700 text-white px-5 py-2.5 rounded-xl 
+                      shadow-lg hover:shadow-xl transition-all duration-300 font-medium">
+                <i class="fa-solid fa-plus transition-transform group-hover:rotate-90"></i>
+                New Task
+            </a>
+        </div>
+    </header>
+
+    <!-- Task List -->
+    <main class="max-w-4xl mx-auto space-y-4">
+
+        <% if (tasks.length===0) { %>
+            <div
+                class="text-center py-16 bg-white/60 backdrop-blur-sm rounded-2xl border border-dashed border-gray-300 animate-slide-up">
+                <i class="fa-regular fa-clipboard text-5xl text-gray-300 mb-4"></i>
+                <p class="text-gray-500 text-lg">No tasks yet. Time to add your first one! 🎉</p>
+                <a href="/create" class="mt-4 inline-block text-blue-600 hover:text-blue-700 font-medium">
+                    Create a task →
+                </a>
+            </div>
+            <% } %>
+
+                <% tasks.forEach((task, index)=> {
+                    const statusStyles = {
+                    'completed': 'bg-emerald-100 text-emerald-700 border-emerald-200',
+                    'in-progress': 'bg-amber-100 text-amber-700 border-amber-200',
+                    'pending': 'bg-slate-100 text-slate-600 border-slate-200',
+                    'overdue': 'bg-rose-100 text-rose-700 border-rose-200'
+                    };
+                    const badgeClass = statusStyles[task.status?.toLowerCase()] || statusStyles['pending'];
+                    %>
+                    <article class="task-card bg-white/80 backdrop-blur-sm rounded-2xl shadow-md hover:shadow-xl 
+                       border border-gray-100 p-5 flex flex-col sm:flex-row sm:items-center 
+                       justify-between gap-4 animate-slide-up">
+                        <!-- Task Content -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start">
+                                <div class="min-w-0 flex-1">
+                                    <h2 class="text-lg font-semibold text-gray-800 truncate">
+                                        <%= task.title %>
+                                    </h2>
+
+                                    <% if (task.description) { %>
+                                        <p class="text-sm text-gray-500 mt-1 line-clamp-2">
+                                            <%= task.description %>
+                                        </p>
+                                        <% } %>
+
+                                            <div class="flex flex-wrap items-center gap-3 mt-3 text-xs">
+                                                <span class="status-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full 
+                                           border font-medium <%= badgeClass %>">
+                                                    <i class="fa-solid fa-circle text-[8px]"></i>
+                                                    <%= task.status %>
+                                                </span>
+
+                                                <% if (task.dueDate) { %>
+                                                    <span class="flex items-center gap-1 text-gray-400">
+                                                        <i class="fa-regular fa-calendar"></i>
+                                                        <%= new Date(task.dueDate).toLocaleDateString() %>
+                                                    </span>
+                                                    <% } %>
+
+                                                        <% if (task.priority) { %>
+                                                            <span
+                                                                class="flex items-center gap-1 
+                                               <%= task.priority === 'high' ? 'text-rose-500' : 
+                                                  task.priority === 'medium' ? 'text-amber-500' : 'text-emerald-500' %>">
+                                                                <i class="fa-solid fa-flag"></i>
+                                                                <%= task.priority %>
+                                                            </span>
+                                                            <% } %>
+                                            </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex items-center gap-2 sm:flex-col sm:items-end">
+                            <a href="/edit/<%= task._id %>" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium 
+                              text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg 
+                              transition-colors border border-blue-200">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                                Edit
+                            </a>
+
+                            <form action="/delete/<%= task._id %>" method="POST"
+                                onsubmit="return confirm('Delete this task? This cannot be undone.')">
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium 
+                                       text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg 
+                                       transition-colors border border-rose-200">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                    <% }) %>
+
+    </main>
+
+    <!-- Floating Action Button (Mobile) -->
+    <a href="/create" class="fixed bottom-6 right-6 sm:hidden z-50 bg-gradient-to-r from-blue-600 to-indigo-600 
+              text-white w-14 h-14 rounded-full shadow-xl flex items-center justify-center 
+              hover:shadow-2xl hover:scale-105 transition-all duration-300">
+        <i class="fa-solid fa-plus text-xl"></i>
+    </a>
+
+    <script>
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = menuBtn.querySelector('i');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            menuIcon.classList.toggle('fa-bars');
+            menuIcon.classList.toggle('fa-xmark');
+        });
+
+        // Close menu when clicking a link
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+    </script>
+</body>
+
+<!-- Footer -->
+<footer class="mt-auto bg-gradient-to-b from-transparent to-gray-50/40 border-t border-gray-200/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <!-- Brand Column -->
+            <div class="col-span-1 md:col-span-2">
+                <a href="/" class="flex items-center gap-2 mb-4">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow">
+                        <i class="fa-solid fa-check-double text-sm"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-800">TaskFlow</span>
+                </a>
+                <p class="text-gray-500 text-sm leading-relaxed max-w-xs">
+                    Streamline your workflow, crush your goals, and stay organized with our intuitive task management
+                    platform.
+                </p>
+                <div class="flex gap-3 mt-4">
+                    <a href="#"
+                        class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-blue-50 hover:text-blue-600 transition"><i
+                            class="fa-brands fa-twitter"></i></a>
+                    <a href="#"
+                        class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-blue-50 hover:text-blue-600 transition"><i
+                            class="fa-brands fa-github"></i></a>
+                    <a href="#"
+                        class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-blue-50 hover:text-blue-600 transition"><i
+                            class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+
+            <!-- Product Links -->
+            <div>
+                <h3 class="text-sm font-semibold text-gray-800 uppercase tracking-wider mb-4">Product</h3>
+                <ul class="space-y-2">
+                    <li><a href="/" class="text-sm text-gray-500 hover:text-blue-600 transition">Dashboard</a></li>
+                    <li><a href="/tasks" class="text-sm text-gray-500 hover:text-blue-600 transition">My Tasks</a></li>
+                    <li><a href="/create" class="text-sm text-gray-500 hover:text-blue-600 transition">Create Task</a>
+                    </li>
+                    <li><a href="#" class="text-sm text-gray-500 hover:text-blue-600 transition">Pricing</a></li>
+                </ul>
+            </div>
+
+            <!-- Support Links -->
+            <div>
+                <h3 class="text-sm font-semibold text-gray-800 uppercase tracking-wider mb-4">Support</h3>
+                <ul class="space-y-2">
+                    <li><a href="#" class="text-sm text-gray-500 hover:text-blue-600 transition">Help Center</a></li>
+                    <li><a href="#" class="text-sm text-gray-500 hover:text-blue-600 transition">Documentation</a></li>
+                    <li><a href="#" class="text-sm text-gray-500 hover:text-blue-600 transition">Contact Us</a></li>
+                    <li><a href="#" class="text-sm text-gray-500 hover:text-blue-600 transition">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div
+            class="mt-10 pt-6 border-t border-gray-200/60 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p class="text-sm text-gray-500">&copy; <%= new Date().getFullYear() %> TaskFlow. All rights reserved.</p>
+            <p class="text-xs text-gray-400">Built with ❤️ using Node.js, Express & Tailwind CSS</p>
+        </div>
+    </div>
+</footer>
+
+</html>

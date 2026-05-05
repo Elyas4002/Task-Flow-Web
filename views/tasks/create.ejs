@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+    <form action="/create" method="POST" class="bg-white p-6 rounded shadow w-80">
+
+        <h1 class="text-xl font-bold mb-4">Create Task</h1>
+
+        <input name="title" placeholder="Title" required class="border w-full p-2 mb-3 rounded" />
+
+        <input name="description" placeholder="Description" class="border w-full p-2 mb-3 rounded" />
+
+        <!-- ✅ NEW STATUS FIELD -->
+        <select name="status" class="border w-full p-2 mb-3 rounded">
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+        </select>
+
+        <button class="bg-blue-500 text-white w-full py-2 rounded hover:bg-blue-600">
+            Create
+        </button>
+
+    </form>
+
+</body>
+
+</html>
